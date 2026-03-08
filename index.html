@@ -5,6 +5,7 @@
 <title>Shop Online</title>
 
 <style>
+
 body{
 font-family:Arial;
 margin:0;
@@ -59,6 +60,13 @@ background:white;
 padding:15px;
 border-radius:8px;
 }
+
+.adminBox{
+background:white;
+padding:15px;
+border-radius:8px;
+}
+
 </style>
 
 </head>
@@ -68,7 +76,10 @@ border-radius:8px;
 <button onclick="showPage('home')">Trang chủ</button>
 <button onclick="showPage('login')">Đăng nhập</button>
 <button onclick="showPage('register')">Đăng ký</button>
+<button onclick="showPage('admin')">ADMIN</button>
 </nav>
+
+<!-- Trang chủ -->
 
 <div id="home" class="page active">
 
@@ -103,6 +114,8 @@ border-radius:8px;
 
 </div>
 
+<!-- đăng nhập -->
+
 <div id="login" class="page">
 
 <h2>Đăng nhập</h2>
@@ -113,6 +126,8 @@ border-radius:8px;
 <button onclick="login()">Đăng nhập</button>
 
 </div>
+
+<!-- đăng ký -->
 
 <div id="register" class="page">
 
@@ -126,9 +141,26 @@ border-radius:8px;
 
 </div>
 
+<!-- admin -->
+
+<div id="admin" class="page">
+
+<h2>👑 Trang ADMIN</h2>
+
+<div class="adminBox">
+
+<ul id="adminOrders"></ul>
+
+</div>
+
+</div>
+
 <script>
 
 let currentUser=null
+
+const adminUser="admin"
+const adminPass="123456"
 
 function showPage(id){
 
@@ -137,6 +169,10 @@ p.classList.remove("active")
 })
 
 document.getElementById(id).classList.add("active")
+
+if(id=="admin"){
+loadAdmin()
+}
 
 }
 
@@ -163,6 +199,18 @@ function login(){
 let user=document.getElementById("loginUser").value
 let pass=document.getElementById("loginPass").value
 
+if(user==adminUser && pass==adminPass){
+
+currentUser="admin"
+
+alert("Đăng nhập admin")
+
+showPage("admin")
+
+return
+
+}
+
 let users=JSON.parse(localStorage.getItem("users")||"[]")
 
 let found=users.find(u=>u.user==user && u.pass==pass)
@@ -170,6 +218,7 @@ let found=users.find(u=>u.user==user && u.pass==pass)
 if(found){
 
 currentUser=user
+
 alert("Đăng nhập thành công")
 
 showPage("home")
@@ -186,11 +235,9 @@ alert("Sai tài khoản")
 
 function order(product){
 
-if(!currentUser){
+if(!currentUser || currentUser=="admin"){
 
-alert("Bạn phải đăng nhập trước")
-
-showPage("login")
+alert("Bạn phải đăng nhập tài khoản khách")
 
 return
 
@@ -205,6 +252,8 @@ status:"Chờ admin duyệt"
 })
 
 localStorage.setItem("orders",JSON.stringify(orders))
+
+alert("Đã gửi đơn hàng (email thông báo giả lập)")
 
 loadOrders()
 
@@ -227,6 +276,53 @@ li.innerText=o.product+" - "+o.status
 list.appendChild(li)
 
 })
+
+}
+
+function loadAdmin(){
+
+let orders=JSON.parse(localStorage.getItem("orders")||"[]")
+
+let list=document.getElementById("adminOrders")
+
+list.innerHTML=""
+
+orders.forEach((o,i)=>{
+
+let li=document.createElement("li")
+
+li.innerHTML=
+o.user+" mua "+o.product+" - "+o.status+
+" <button onclick='approve("+i+")'>Duyệt</button>"+
+" <button onclick='deleteOrder("+i+")'>Xóa</button>"
+
+list.appendChild(li)
+
+})
+
+}
+
+function approve(i){
+
+let orders=JSON.parse(localStorage.getItem("orders"))
+
+orders[i].status="Đã duyệt"
+
+localStorage.setItem("orders",JSON.stringify(orders))
+
+loadAdmin()
+
+}
+
+function deleteOrder(i){
+
+let orders=JSON.parse(localStorage.getItem("orders"))
+
+orders.splice(i,1)
+
+localStorage.setItem("orders",JSON.stringify(orders))
+
+loadAdmin()
 
 }
 
